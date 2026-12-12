@@ -1,12 +1,14 @@
 // Hotmart webhook (postback 2.0) → email lists.
-// Abandoned checkout of the main product joins the recovery list; an approved purchase leaves it
-// and joins the clients list (and the Acelerador list for the upsell). The email tool's own
+// Abandoned checkout of the main product joins the recovery list; a declined card or an expired
+// payment (Pix, OXXO, boleto) joins the failed-payment list instead; an approved purchase leaves
+// both and joins the clients list (and the Acelerador list for the upsell). The email tool's own
 // automations send the messages, so this endpoint never emails anyone itself.
 import { timingSafeEqual } from 'node:crypto';
 import { addToList, removeFromList } from './_lib/email.js';
 
 const PAID_EVENTS = new Set(['PURCHASE_APPROVED', 'PURCHASE_COMPLETE']);
 const ABANDON_EVENT = 'PURCHASE_OUT_OF_SHOPPING_CART';
+const FAILED_EVENTS = new Set(['PURCHASE_CANCELED', 'PURCHASE_EXPIRED']);
 
 function sameSecret(received, expected) {
   const a = Buffer.from(String(received || ''));
@@ -43,8 +45,13 @@ export function planActions(body, env = process.env) {
 
   if (event === ABANDON_EVENT && isMain) {
     actions.push(['add', 'EMAIL_LIST_ABANDONO', contact]);
+  } else if (FAILED_EVENTS.has(event) && isMain) {
+    // The failed-payment email is the more specific message, so the cart email stops
+    actions.push(['remove', 'EMAIL_LIST_ABANDONO', email]);
+    actions.push(['add', 'EMAIL_LIST_PAGO_FALLIDO', contact]);
   } else if (PAID_EVENTS.has(event) && isMain) {
     actions.push(['remove', 'EMAIL_LIST_ABANDONO', email]);
+    actions.push(['remove', 'EMAIL_LIST_PAGO_FALLIDO', email]);
     actions.push(['add', 'EMAIL_LIST_CLIENTES', contact]);
   } else if (PAID_EVENTS.has(event) && isUpsell) {
     actions.push(['add', 'EMAIL_LIST_ACELERADOR', contact]);
