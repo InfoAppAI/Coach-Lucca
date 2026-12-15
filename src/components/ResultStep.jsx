@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { 
   CheckCircle2, 
   ShieldCheck, 
@@ -21,47 +21,9 @@ import LocalPriceNote from './LocalPriceNote';
 
 export default function ResultStep({ userAnswers }) {
   const selectedAge = userAnswers[2] || "30-39";
-  const [recentBuyer, setRecentBuyer] = useState(null);
-
-  // REAL-TIME RECENT BUYERS POP-UP NOTIFICATIONS
-  const buyersList = [
-    { name: 'Juliana M.', city: 'Madrid - España', time: 'hace 1 min' },
-    { name: 'Carolina R.', city: 'Buenos Aires - Argentina', time: 'hace 2 min' },
-    { name: 'Fernanda S.', city: 'Ciudad de México - México', time: 'hace 3 min' },
-    { name: 'Patricia A.', city: 'Bogotá - Colombia', time: 'hace 4 min' },
-  ];
-
-  useEffect(() => {
-    let index = 0;
-    // Show next buyer notification every 8 seconds
-    const popupInterval = setInterval(() => {
-      setRecentBuyer(buyersList[index % buyersList.length]);
-      index++;
-      setTimeout(() => setRecentBuyer(null), 4000);
-    }, 8000);
-
-    return () => clearInterval(popupInterval);
-  }, []);
 
   return (
     <div className="relative min-h-dvh overflow-hidden bg-gradient-to-b from-[#FFF5F8] via-[#FAF0F6] to-[#F5EBF2] py-6 px-3.5 sm:px-5 flex flex-col justify-center items-center font-body text-[#2B0B2E]">
-      
-      {/* LIVE SOCIAL PROOF POP-UP NOTIFICATION */}
-      {recentBuyer && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-white text-[#2B0B2E] border-2 border-[#FF2A85] px-4 py-2.5 rounded-2xl shadow-2xl backdrop-blur-md flex items-center gap-3 text-xs animate-pop font-heading">
-          <div className="w-8 h-8 rounded-full bg-[#10B981] flex items-center justify-center text-white font-black shrink-0 shadow-xs">
-            ✓
-          </div>
-          <div>
-            <p className="font-black text-[#2B0B2E] leading-tight">
-              {recentBuyer.name} <span className="text-[#FF2A85] font-semibold">({recentBuyer.city})</span>
-            </p>
-            <p className="text-[10px] text-[#6B5469] font-bold">
-              Obtuvo el protocolo de <span className="underline font-black text-[#FF2A85]">US$ 9,90</span> {recentBuyer.time} 🎉
-            </p>
-          </div>
-        </div>
-      )}
 
       <div className="relative z-10 w-full max-w-lg mx-auto space-y-3.5">
         

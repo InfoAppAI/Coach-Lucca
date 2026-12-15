@@ -1,18 +1,19 @@
 /**
  * Approximate price the buyer will see in Hotmart's checkout, in her own currency.
  * In Latin America "$" means pesos, so "$ 9,90" alone surprises the buyer when the
- * checkout shows MX$ 225 or COP 33.100. Values come from real Hotmart charges (Oct/2026).
+ * checkout shows MX$ 240 or COP 36.735. Values copied from Hotmart's checkout on 15/12/2026
+ * (taxes included), rounded up so the checkout never shows more than we promised.
  */
 const PRICES = {
-  MX: { main: 'MX$ 225', downsell: 'MX$ 134' },
-  CO: { main: 'COP 33.100', downsell: 'COP 19.700' },
-  AR: { main: 'ARS 17.900', downsell: 'ARS 10.700' },
-  CL: { main: 'CLP 12.200', downsell: 'CLP 7.300' },
+  MX: { main: 'MX$ 241', downsell: 'MX$ 144' },
+  CO: { main: 'COP 36.800', downsell: 'COP 21.900' },
+  AR: { main: 'ARS 19.100 + impuestos', downsell: 'ARS 11.400 + impuestos' },
+  CL: { main: 'CLP 12.900', downsell: 'CLP 7.700' },
   PE: { main: 'S/ 37', downsell: 'S/ 22' },
-  CR: { main: '₡ 4.750', downsell: '₡ 2.830' },
-  UY: { main: 'UYU 420', downsell: 'UYU 250' },
-  DO: { main: 'RD$ 644', downsell: 'RD$ 384' },
-  ES: { main: '10 €', downsell: '6 €' },
+  CR: { main: '₡ 4.650', downsell: '₡ 2.760' },
+  UY: { main: 'UYU 435', downsell: 'UYU 259' },
+  DO: { main: 'RD$ 649', downsell: 'RD$ 387' },
+  ES: { main: '10,40 €', downsell: '7,28 €' },
 };
 
 const ZONES = {
