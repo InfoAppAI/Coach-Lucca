@@ -318,3 +318,15 @@ export const BEFORE_AFTER_CASES = [
   }
 ];
 
+
+// First-screen A/B test, variant C (see src/utils/abTest.js): replaces the text of step 1 only
+export const FIRST_STEP_VARIANT_C = {
+  title: '¿Qué quieres cambiar en tus glúteos?',
+  subtitle: 'Responde en 1 minuto y arma tu plan de 28 días para hacer en casa.',
+  options: [
+    { emoji: '🍑', label: 'Más volumen', value: 'volumen' },
+    { emoji: '💪', label: 'Más firmeza', value: 'firmeza' },
+    { emoji: '⬆️', label: 'Más levantados y redondos', value: 'levantar' },
+    { emoji: '✨', label: 'Un poco de todo', value: 'todo' }
+  ]
+};

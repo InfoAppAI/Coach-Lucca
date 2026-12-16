@@ -18,7 +18,10 @@ function sameSecret(received, expected) {
 
 function normalizeEmail(value) {
   const email = String(value || '').trim().toLowerCase();
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  // Hotmart's test postbacks use reserved example domains; adding them only bounces and hurts deliverability
+  if (/@(example\.(com|org|net)|[^@]*\.example|test\.com)$/.test(email)) return null;
+  return email;
 }
 
 function firstName(name) {
