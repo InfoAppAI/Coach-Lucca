@@ -12,7 +12,7 @@ import VSLStep from './components/VSLStep';
 import CouponStep from './components/CouponStep';
 import ResultStep from './components/ResultStep';
 import BackRedirectStep from './components/BackRedirectStep';
-import { QUIZ_STEPS, ASSETS } from './data/quizData';
+import { QUIZ_STEPS, ASSETS, FIRST_STEP_VARIANT_C } from './data/quizData';
 import { captureAndPersistUTMs, trackLead, trackOfferView, trackQuizStart } from './utils/pixel';
 import { clarityStep } from './utils/clarity';
 import { getWelcomeVariant } from './utils/abTest';
@@ -231,7 +231,7 @@ const resolveInitialState = () => {
   const initialHash = typeof window !== 'undefined' ? window.location.hash : '';
   const variant = getWelcomeVariant();
   const isFreshArrival = !initialHash || initialHash === '#' || initialHash === '#bienvenida';
-  if (variant === 'b' && isFreshArrival) {
+  if (variant !== 'a' && isFreshArrival) {
     return { ...resolveStateFromSlug(`paso-1-${QUIZ_STEPS[0].slug}`), skippedWelcome: true };
   }
   return { ...resolveStateFromSlug(initialHash || 'bienvenida'), skippedWelcome: false };
@@ -252,7 +252,10 @@ export default function App() {
   const [isBackRedirect, setIsBackRedirect] = useState(initialResolved.isBackRedirect);
 
   const totalSteps = QUIZ_STEPS.length;
-  const currentStepData = QUIZ_STEPS[currentStepIndex] || QUIZ_STEPS[0];
+  const baseStepData = QUIZ_STEPS[currentStepIndex] || QUIZ_STEPS[0];
+  // First-screen test, variant C: same step, shorter question
+  const currentStepData =
+    currentStepIndex === 0 && getWelcomeVariant() === 'c' ? { ...baseStepData, ...FIRST_STEP_VARIANT_C } : baseStepData;
   const isNavigating = useRef(false);
 
   // Keep the ad's UTMs for the checkout links

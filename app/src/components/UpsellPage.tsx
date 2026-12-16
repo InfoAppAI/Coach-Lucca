@@ -38,7 +38,6 @@ interface UpsellPageProps {
 const IS_DOWNSELL =
   typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('oferta') === 'especial';
 const PRICE = IS_DOWNSELL ? '$9.90' : '$19.90';
-const DISCOUNT = IS_DOWNSELL ? '90% OFF' : '80% OFF';
 const OFFER = IS_DOWNSELL ? 'downsell' : 'upsell';
 const OFFER_VALUE = IS_DOWNSELL ? 9.9 : 19.9;
 
@@ -47,20 +46,6 @@ export function UpsellPage({
   onDeclineUpsell,
   onGoToApp,
 }: UpsellPageProps) {
-  // Dynamic 15:00 countdown timer (persists in session storage)
-  const [secondsLeft, setSecondsLeft] = useState<number>(() => {
-    try {
-      const saved = sessionStorage.getItem('upsell_countdown_seconds');
-      if (saved) {
-        const parsed = parseInt(saved, 10);
-        return parsed > 0 ? parsed : 894; // ~14m 54s
-      }
-    } catch {
-      // ignore
-    }
-    return 894;
-  });
-
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   // Shows in Meta Events Manager whether buyers actually reach the offer after paying
@@ -82,36 +67,6 @@ export function UpsellPage({
     observer.observe(widget);
     return () => observer.disconnect();
   }, []);
-
-  // Decrement countdown timer
-  useEffect(() => {
-    if (secondsLeft <= 0) return;
-    const interval = setInterval(() => {
-      setSecondsLeft((prev) => {
-        const next = prev - 1;
-        try {
-          sessionStorage.setItem('upsell_countdown_seconds', next.toString());
-        } catch {
-          // ignore
-        }
-        return next;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [secondsLeft]);
-
-  // Format seconds into MM:SS
-  const formatTime = (totalSeconds: number) => {
-    const mins = Math.floor(totalSeconds / 60);
-    const secs = totalSeconds % 60;
-    return {
-      minutes: mins < 10 ? `0${mins}` : `${mins}`,
-      seconds: secs < 10 ? `0${secs}` : `${secs}`,
-    };
-  };
-
-  const timer = formatTime(secondsLeft);
 
   const scrollToOffer = () => {
     uiAudio.play('click');
@@ -180,56 +135,19 @@ export function UpsellPage({
           </section>
         )}
 
-        {/* 3. URGENT COUNTDOWN TIMER & SCARCITY BANNER (EXPANDED FOR PC) */}
-        <section className="bg-[#FFF9E6] border-3 border-[#2B0B2E] rounded-3xl p-5 sm:p-7 shadow-[6px_6px_0_#2B0B2E,12px_12px_0_#FF3377] flex flex-col lg:flex-row items-center justify-between gap-6 screen-enter">
-          <div className="flex items-center gap-4 text-center lg:text-left">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#FF3377] text-white flex items-center justify-center border-3 border-[#2B0B2E] shadow-[3px_3px_0_#2B0B2E] flex-shrink-0 animate-bounce">
-              <Clock className="w-8 h-8 stroke-[2.5]" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-xs font-black uppercase tracking-wider text-[#FF3377] flex items-center justify-center lg:justify-start gap-1.5">
-                <Flame className="w-4 h-4 fill-[#FF3377]" />
-                Oportunidad Exclusiva para Nuevas Alumnas
-              </span>
-              <h3 className="font-display font-black text-base sm:text-lg lg:text-xl text-[#2B0B2E] leading-tight mt-0.5">
-                Esta oferta única expira y nunca más volverá a ser mostrada:
-              </h3>
-            </div>
-          </div>
-
-          {/* Clock Display */}
-          <div className="flex items-center gap-2.5 flex-shrink-0">
-            <div className="flex flex-col items-center">
-              <div className="bg-[#2B0B2E] text-[#FFE600] font-mono font-black text-2xl sm:text-4xl px-4 py-2 rounded-xl border-3 border-[#2B0B2E] shadow-[3px_3px_0_#FF3377]">
-                {timer.minutes}
-              </div>
-              <span className="text-[10px] sm:text-xs font-black text-[#6C586B] uppercase mt-1">minutos</span>
-            </div>
-
-            <span className="font-mono font-black text-2xl sm:text-3xl text-[#FF3377] animate-pulse">:</span>
-
-            <div className="flex flex-col items-center">
-              <div className="bg-[#2B0B2E] text-[#FFE600] font-mono font-black text-2xl sm:text-4xl px-4 py-2 rounded-xl border-3 border-[#2B0B2E] shadow-[3px_3px_0_#FF3377]">
-                {timer.seconds}
-              </div>
-              <span className="text-[10px] sm:text-xs font-black text-[#6C586B] uppercase mt-1">segundos</span>
-            </div>
-          </div>
-        </section>
-
         {/* 4. HERO SECTION - HIGH IMPACT HEADLINE & PROBLEM CONTRAST */}
         <section className="text-center flex flex-col items-center gap-4 max-w-4xl mx-auto screen-enter">
           <span className="eyebrow-pill px-4 py-1.5 text-xs sm:text-sm">
             <Zap className="w-4 h-4 text-[#FF3377] fill-[#FF3377]" />
-            Acelerador de Resultados 3X · Solo {PRICE} USD ({DISCOUNT})
+            Acelerador de Resultados 3X · Solo {PRICE} USD
           </span>
 
           <h1 className="font-display font-black text-2xl sm:text-4xl lg:text-5xl text-[#2B0B2E] leading-[1.14] tracking-tight">
-            ¿Quieres <span className="bg-[#FFE600] px-3 py-1 rounded-lg border-3 border-[#2B0B2E] shadow-[3px_3px_0_#2B0B2E] inline-block -rotate-1">Triplicar</span> el Crecimiento de tus Glúteos y Ver Resultados en Solo 7 a 14 Días?
+            Suma <span className="bg-[#FFE600] px-3 py-1 rounded-lg border-3 border-[#2B0B2E] shadow-[3px_3px_0_#2B0B2E] inline-block -rotate-1">10 minutos por la noche</span> y saca más provecho de cada día de tu plan
           </h1>
 
           <p className="text-sm sm:text-base lg:text-lg text-[#6C586B] font-medium max-w-3xl leading-relaxed">
-            ¡Felicitaciones por unirte al <strong>Desafío Glúteos 28 Días</strong>! El método base funciona, pero si no quieres esperar 4 a 6 semanas para ver los primeros centímetros y buscas <strong>eliminar la celulitis, levantar el glúteo y evitar ensanchar las piernas</strong>, necesitas activar este protocolo biomecánico avanzado hoy mismo.
+            ¡Felicitaciones por unirte al <strong>Desafío Glúteos 28 Días</strong>! El Acelerador suma al plan que ya compraste <strong>rutinas nocturnas cortas, un automasaje guiado en la ducha y una guía de proteína</strong>, para que tengas más herramientas en cada semana del desafío.
           </p>
         </section>
 
@@ -237,7 +155,7 @@ export function UpsellPage({
         <section className="w-full max-w-3xl mx-auto flex flex-col gap-3 p-6 sm:p-8 rounded-3xl bg-[#FFE600] border-3 border-[#2B0B2E] shadow-[6px_6px_0_#2B0B2E,12px_12px_0_#FF3377] text-center">
           <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-black text-[#2B0B2E]">
             <Sparkles className="w-4 h-4 text-[#FF3377]" />
-            <span>OFERTA ÚNICA: DE $97.00 USD POR SOLO {PRICE} USD ({DISCOUNT})</span>
+            <span>OFERTA DE BIENVENIDA: EL ACELERADOR 3X POR SOLO {PRICE} USD</span>
             <Sparkles className="w-4 h-4 text-[#FF3377]" />
           </div>
 
@@ -281,7 +199,7 @@ export function UpsellPage({
               {/* Left Column: Problem & Mechanics */}
               <div className="lg:col-span-7 flex flex-col gap-3">
                 <h2 className="font-display font-black text-xl sm:text-2xl lg:text-3xl text-white leading-snug">
-                  El Secreto Biomecánico que el 94% de las Mujeres Ignoran:
+                  El Detalle que Muchas Mujeres Pasan por Alto:
                 </h2>
                 <p className="text-xs sm:text-sm lg:text-base text-white/85 leading-relaxed">
                   La mayoría de las mujeres sufren de <em>"Amnesia Glútea"</em>: al hacer sentadillas o estocadas, las piernas y los muslos hacen todo el esfuerzo, dejando el glúteo plano o flácido.
@@ -308,16 +226,16 @@ export function UpsellPage({
                 <div className="flex items-start gap-3 text-xs sm:text-sm text-white">
                   <CheckCheck className="w-5 h-5 text-[#A7FF00] flex-shrink-0 mt-0.5 stroke-[2.5]" />
                   <div>
-                    <strong className="text-[#FFE600] block">Efecto Push-Up Anti-Flacidez:</strong>
-                    <span>Tensa la piel y estimula la firmeza localizada en solo 14 días.</span>
+                    <strong className="text-[#FFE600] block">Automasaje en la Ducha:</strong>
+                    <span>4 minutos guiados, con un reto de 14 días para crear el hábito.</span>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3 text-xs sm:text-sm text-white">
                   <CheckCheck className="w-5 h-5 text-[#A7FF00] flex-shrink-0 mt-0.5 stroke-[2.5]" />
                   <div>
-                    <strong className="text-[#FFE600] block">Cero Grasa en el Vientre:</strong>
-                    <span>Guía nutricional que canaliza la proteína exclusivamente hacia el glúteo.</span>
+                    <strong className="text-[#FFE600] block">Proteína sin Complicarte:</strong>
+                    <span>Combinaciones simples de comidas para llegar a tu meta diaria de proteína.</span>
                   </div>
                 </div>
               </div>
@@ -326,9 +244,6 @@ export function UpsellPage({
             <div className="flex items-center justify-between pt-3 border-t border-white/15 text-xs text-white/70">
               <span className="font-bold text-[#A7FF00] flex items-center gap-1">
                 ✓ Compatible con tu plan actual
-              </span>
-              <span className="font-mono text-xs bg-white/15 px-3 py-1 rounded-md font-bold text-white">
-                Cupos con {DISCOUNT}: 3 restantes
               </span>
             </div>
           </div>
@@ -363,7 +278,6 @@ export function UpsellPage({
               <p className="text-xs sm:text-sm text-[#6C586B] leading-relaxed">
                 3 rutinas exprés de 10 minutos, sin material, para hacer en la cama o en la esterilla antes de dormir y activar el glúteo sin sobrecargar los muslos.
               </p>
-              <span className="text-xs font-black text-[#FF3377] mt-auto">Valor individual: $27.00 USD</span>
             </div>
 
             {/* Card 2 */}
@@ -373,16 +287,15 @@ export function UpsellPage({
                   02
                 </span>
                 <span className="text-[10px] sm:text-xs font-black uppercase text-[#FF3377] bg-[#FF3377]/10 px-2.5 py-1 rounded-md">
-                  Anti-Flacidez
+                  Bienestar
                 </span>
               </div>
               <h3 className="font-display font-black text-base sm:text-lg text-[#2B0B2E]">
-                Protocolo Linfático Drenante Anti-Celulitis
+                Protocolo de Drenaje Linfático en la Ducha
               </h3>
               <p className="text-xs sm:text-sm text-[#6C586B] leading-relaxed">
                 Automasaje guiado de 4 minutos bajo la ducha, con reto de 14 días, para estimular la circulación local y mejorar el aspecto de la piel.
               </p>
-              <span className="text-xs font-black text-[#FF3377] mt-auto">Valor individual: $22.00 USD</span>
             </div>
 
             {/* Card 3 */}
@@ -401,7 +314,6 @@ export function UpsellPage({
               <p className="text-xs sm:text-sm text-[#6C586B] leading-relaxed">
                 Combinaciones prácticas de comidas con su proteína aproximada para alcanzar tu meta diaria y apoyar el crecimiento del glúteo.
               </p>
-              <span className="text-xs font-black text-[#FF3377] mt-auto">Valor individual: $25.00 USD</span>
             </div>
 
             {/* Card 4 */}
@@ -420,7 +332,6 @@ export function UpsellPage({
               <p className="text-xs sm:text-sm text-[#6C586B] leading-relaxed">
                 Más de 50 recetas altas en proteína para desayunos, comidas, snacks y postres, con la proteína de cada receta.
               </p>
-              <span className="text-xs font-black text-[#FF3377] mt-auto">Valor individual: $35.00 USD</span>
             </div>
 
             {/* SUPER BONUS CARD (SPANNING BOTH COLUMNS ON DESKTOP) */}
@@ -469,7 +380,7 @@ export function UpsellPage({
 
               <div className="flex items-start gap-2.5 text-[#6C586B]">
                 <Clock className="w-4 h-4 text-[#6C586B] flex-shrink-0 mt-0.5" />
-                <span>Resultados visibles en 4 a 6 semanas</span>
+                <span>Plan de 28 días</span>
               </div>
               <div className="flex items-start gap-2.5 text-[#6C586B]">
                 <Check className="w-4 h-4 text-[#6C586B] flex-shrink-0 mt-0.5" />
@@ -477,7 +388,7 @@ export function UpsellPage({
               </div>
               <div className="flex items-start gap-2.5 text-[#6C586B]">
                 <X className="w-4 h-4 text-[#FF3377] flex-shrink-0 mt-0.5" />
-                <span>Sin protocolo rápido anti-celulitis</span>
+                <span>Sin automasaje guiado en la ducha</span>
               </div>
               <div className="flex items-start gap-2.5 text-[#6C586B]">
                 <X className="w-4 h-4 text-[#FF3377] flex-shrink-0 mt-0.5" />
@@ -498,7 +409,7 @@ export function UpsellPage({
 
               <div className="flex items-start gap-2.5 font-black text-[#00A859]">
                 <Zap className="w-4 h-4 text-[#FF3377] flex-shrink-0 mt-0.5 fill-[#FF3377]" />
-                <span>Resultados visibles en 7 a 14 días</span>
+                <span>Todo el plan de 28 días</span>
               </div>
               <div className="flex items-start gap-2.5 font-black text-[#2B0B2E]">
                 <Check className="w-4 h-4 text-[#00A859] flex-shrink-0 mt-0.5 stroke-[3]" />
@@ -516,90 +427,6 @@ export function UpsellPage({
                 <Check className="w-4 h-4 text-[#00A859] flex-shrink-0 mt-0.5 stroke-[3]" />
                 <span>Libro de +50 Recetas Proteicas</span>
               </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 9. SOCIAL PROOF & TESTIMONIALS (RESPONSIVE 3-COLUMN PC GRID) */}
-        <section className="flex flex-col gap-5">
-          <div className="text-center max-w-2xl mx-auto">
-            <span className="eyebrow-pill mx-auto">Resultados Reales de Alumnas VIP</span>
-            <h3 className="font-display font-black text-xl sm:text-2xl text-[#2B0B2E] mt-1">
-              Quienes Agregaron el Acelerador Comentan:
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {/* Testimonial 1 */}
-            <div className="bg-white p-5 rounded-2xl border-2 border-[#2B0B2E] shadow-[3px_3px_0_#2B0B2E] flex flex-col gap-2.5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-full bg-[#FFE600] border border-[#2B0B2E] flex items-center justify-center font-black text-xs text-[#2B0B2E]">
-                    MR
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-xs sm:text-sm text-[#2B0B2E]">Mariana R.</h4>
-                    <span className="text-[10px] text-[#6C586B] block">Ciudad de México</span>
-                  </div>
-                </div>
-                <div className="flex text-[#FFE600] text-xs">
-                  {'★'.repeat(5)}
-                </div>
-              </div>
-              <span className="text-[10px] font-black bg-[#A7FF00]/40 text-[#00A859] px-2 py-0.5 rounded-full border border-[#00A859] self-start">
-                +4.2 cm en cadera
-              </span>
-              <p className="text-xs text-[#6C586B] italic leading-relaxed">
-                "Había probado rutinas de gimnasio y solo lograba ensanchar mis muslos mientras el glúteo seguía plano. El Acelerador me enseñó a activar el glúteo de verdad. ¡En apenas 12 días mis pantalones me quedaban completamente diferentes!"
-              </p>
-            </div>
-
-            {/* Testimonial 2 */}
-            <div className="bg-white p-5 rounded-2xl border-2 border-[#2B0B2E] shadow-[3px_3px_0_#2B0B2E] flex flex-col gap-2.5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-full bg-[#FF3377] text-white border border-[#2B0B2E] flex items-center justify-center font-black text-xs">
-                    JP
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-xs sm:text-sm text-[#2B0B2E]">Juliana P.</h4>
-                    <span className="text-[10px] text-[#6C586B] block">Bogotá, Colombia</span>
-                  </div>
-                </div>
-                <div className="flex text-[#FFE600] text-xs">
-                  {'★'.repeat(5)}
-                </div>
-              </div>
-              <span className="text-[10px] font-black bg-[#A7FF00]/40 text-[#00A859] px-2 py-0.5 rounded-full border border-[#00A859] self-start">
-                Menos Celulitis
-              </span>
-              <p className="text-xs text-[#6C586B] italic leading-relaxed">
-                "El drenaje linfático de 4 minutos en la ducha y la rutina nocturna son impresionantes. Eliminé la retención líquida y la piel quedó firme, tersa y con volumen. Vale cada centavo por solo $19.90."
-              </p>
-            </div>
-
-            {/* Testimonial 3 */}
-            <div className="bg-white p-5 rounded-2xl border-2 border-[#2B0B2E] shadow-[3px_3px_0_#2B0B2E] flex flex-col gap-2.5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-full bg-[#A7FF00] text-[#2B0B2E] border border-[#2B0B2E] flex items-center justify-center font-black text-xs">
-                    SM
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-xs sm:text-sm text-[#2B0B2E]">Sofía M.</h4>
-                    <span className="text-[10px] text-[#6C586B] block">Madrid, España</span>
-                  </div>
-                </div>
-                <div className="flex text-[#FFE600] text-xs">
-                  {'★'.repeat(5)}
-                </div>
-              </div>
-              <span className="text-[10px] font-black bg-[#A7FF00]/40 text-[#00A859] px-2 py-0.5 rounded-full border border-[#00A859] self-start">
-                Efecto Push-Up
-              </span>
-              <p className="text-xs text-[#6C586B] italic leading-relaxed">
-                "Increíble cómo cambia la respuesta muscular al aislar el glúteo sin que las rodillas sufran. Por fin veo esa redondez superior que tanto buscaba."
-              </p>
             </div>
           </div>
         </section>
@@ -623,7 +450,7 @@ export function UpsellPage({
         <section className="w-full max-w-3xl mx-auto flex flex-col gap-3 p-6 sm:p-8 rounded-3xl bg-[#FFE600] border-3 border-[#2B0B2E] shadow-[6px_6px_0_#2B0B2E,12px_12px_0_#FF3377] text-center">
           <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-black text-[#2B0B2E]">
             <Flame className="w-4 h-4 text-[#FF3377] fill-[#FF3377]" />
-            <span>HAZ CLIC ABAJO PARA AGREGAR A TU PEDIDO CON 80% DE DESCUENTO</span>
+            <span>HAZ CLIC ABAJO PARA AGREGAR EL ACELERADOR A TU PEDIDO</span>
           </div>
 
           <button
@@ -671,7 +498,7 @@ export function UpsellPage({
               },
               {
                 q: '¿Por qué esta oferta tiene un precio tan bajo?',
-                a: `Porque acabas de convertirte en nuestra alumna oficial. Como agradecimiento por tu confianza, habilitamos el Acelerador con ${DISCOUNT.replace(' OFF', '')} de descuento exclusivo para nuevas miembros únicamente durante los 15 minutos de esta pantalla.`,
+                a: `Porque acabas de convertirte en alumna. Es una oferta de bienvenida que solo aparece en esta página, justo después de tu compra, y se suma a tu pedido sin volver a escribir tus datos.`,
               },
               {
                 q: '¿Qué pasa si tengo poco tiempo en mi día a día?',
